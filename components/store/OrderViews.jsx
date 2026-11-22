@@ -527,7 +527,7 @@ function Totals({ order }) {
   );
 }
 
-// The issued invoice. Offered only when the server says one exists; before dispatch the page says
+// The issued invoice. Offered only when the server says one exists; before acceptance the page says
 // when to expect it. A failed download stays on this page with its own Retry and never replaces the
 // order. One download at a time: the guard is a ref (synchronous), so a double tap cannot start two.
 // What a download left behind belongs to the identity it ran under and is dropped with it.

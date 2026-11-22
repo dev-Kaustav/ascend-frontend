@@ -38,7 +38,10 @@ export default function OrderScreen({ orderId }) {
 
   return (
     <div className="mx-auto max-w-2xl space-y-3">
-      <OrderHeaderCard order={order} />
+      <OrderHeaderCard
+        order={order}
+        action={can(role, "downloadPdf", order) ? <OrderDocumentButton order={order} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-slate-900 px-2.5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-60" /> : null}
+      />
       <OrderProgress order={order} />
       <OrderItemsCard order={order} />
       <OrderBillCard order={order} />
@@ -50,11 +53,6 @@ export default function OrderScreen({ orderId }) {
       <OrderCreditNotesCard order={order} />
       <OrderTimelineCard order={order} />
 
-      {can(role, "downloadPdf", order) ? (
-        <div className="hidden justify-end lg:flex">
-          <OrderDocumentButton order={order} className="inline-flex h-11 items-center gap-2 rounded-xl bg-slate-900 px-5 text-sm font-semibold text-white disabled:opacity-60" />
-        </div>
-      ) : null}
       <OrderActionBar
         order={order}
         role={role}

@@ -127,8 +127,8 @@ export default function CompanyProfilePanel() {
             .
           </p>
           <p className="mt-2">
-            These values are stamped onto every invoice at dispatch, and an issued invoice is
-            immutable — it cannot be corrected afterwards. Fill them in before dispatching any
+            These values are stamped onto every invoice at acceptance, and an issued invoice is
+            immutable — it cannot be corrected afterwards. Fill them in before accepting any
             order you intend to bill.
           </p>
         </div>
@@ -136,7 +136,7 @@ export default function CompanyProfilePanel() {
 
       <SectionCard
         title="Company Profile"
-        subtitle="The supplier details printed on every invoice. Stamped onto the invoice at dispatch."
+        subtitle="The supplier details printed on every invoice. Stamped onto the invoice at acceptance."
       >
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid gap-4 md:grid-cols-2">

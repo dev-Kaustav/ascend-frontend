@@ -198,7 +198,7 @@ export default function AdminInvoices() {
           <p className="font-semibold">Company profile is incomplete — invoices will be issued invalid.</p>
           <p className="mt-2">
             Missing: <span className="font-semibold">{describeMissingFields(missingCompanyFields)}</span>. These are
-            stamped onto each invoice at dispatch and an issued invoice cannot be corrected. Fix this under{" "}
+            stamped onto each invoice at acceptance and an issued invoice cannot be corrected. Fix this under{" "}
             <Link href="/app/admin?tab=company-profile" className="font-semibold underline">
               Admin → Company Profile
             </Link>

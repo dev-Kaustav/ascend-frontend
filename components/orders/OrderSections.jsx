@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { apiEndpoints, apiFetchBlob } from "@/lib/api";
+import { useQueryClient } from "@tanstack/react-query";
+import { apiEndpoints, apiFetch, apiFetchBlob } from "@/lib/api";
+import { invalidateOrders } from "@/lib/query";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { formatCurrency, formatDateTime } from "@/lib/format";
 import { can } from "@/lib/policy";
@@ -46,25 +48,24 @@ async function downloadInvoicePdf(orderId) {
   downloadBlob(await apiFetchBlob(apiEndpoints.orders.invoicePdf(orderId)), `invoice-${orderId}.pdf`);
 }
 
-async function downloadOrderSummaryPdf(orderId) {
-  downloadBlob(await apiFetchBlob(apiEndpoints.orders.summaryPdf(orderId)), `order-${orderId}-summary.pdf`);
-}
-
-// The order's one document: the invoice once dispatch has issued it, the order summary before.
-// Who may download it, and when there is none, is lib/policy's call.
+// The invoice is the order's only downloadable document, issued when it is accepted.
 export function OrderDocumentButton({ order, className }) {
   const { role } = useAuth();
+  const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   if (!can(role, "downloadPdf", order)) return null;
-  const invoice = Boolean(order.invoice_number);
 
   async function download() {
     if (busy) return;
     setBusy(true);
     setFailed(false);
     try {
-      await (invoice ? downloadInvoicePdf(order.id) : downloadOrderSummaryPdf(order.id));
+      if (!order.invoice_number) {
+        await apiFetch(apiEndpoints.orders.issueInvoice(order.id), { method: "POST" });
+        await invalidateOrders(queryClient);
+      }
+      await downloadInvoicePdf(order.id);
     } catch {
       setFailed(true);
     } finally {
@@ -77,7 +78,7 @@ export function OrderDocumentButton({ order, className }) {
       <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 flex-none">
         <path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      {busy ? "Preparing…" : failed ? "Download failed, retry" : invoice ? "Invoice PDF" : "Order summary PDF"}
+      {busy ? "Preparing…" : failed ? "Download failed, retry" : "Invoice PDF"}
     </button>
   );
 }
@@ -278,7 +279,7 @@ export function History({ trails = [] }) {
       {entries.map((trail, index) => (
         <li key={trail.id} className="relative flex gap-3 py-2.5 text-sm">
           {index < entries.length - 1 ? <span aria-hidden="true" className="absolute bottom-[-10px] left-[4.5px] top-[22px] w-px bg-line" /> : null}
-          <span aria-hidden="true" className={`relative mt-[6px] size-2.5 shrink-0 rounded-full ${index === 0 ? "bg-[#5e0b26]" : "bg-slate-300"}`} />
+          <span aria-hidden="true" className="relative mt-[6px] size-2.5 shrink-0 rounded-full bg-emerald-600" />
           <span className="min-w-0 flex-1">
             <span className="block text-ink">
               {trail.description || STATUS_LABEL[trail.order_status] || trail.order_status}

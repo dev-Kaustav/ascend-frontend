@@ -31,7 +31,7 @@ function Row({ label, value, className = "text-slate-600" }) {
 }
 
 /** Shop and address, where the order stands, its number, date and total. */
-export function OrderHeaderCard({ order }) {
+export function OrderHeaderCard({ order, action }) {
   const address = [order.retailer_address_line1, order.retailer_city].filter(Boolean).join(", ");
   return (
     <FieldSection>
@@ -49,11 +49,15 @@ export function OrderHeaderCard({ order }) {
           {statusLabel(order.status)}
         </span>
       </div>
-      <div className="flex items-baseline justify-between gap-3 border-t border-slate-100 pt-3">
-        <p className="text-sm text-slate-500">
-          Order #{order.id} · {formatDate(order.created_at)}
-        </p>
-        <p className="text-base font-semibold tabular-nums text-slate-900">{formatCurrency(order.grand_total)}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
+        <div className="text-sm text-slate-500">
+          <p>Order #{order.id}</p>
+          <p className="mt-0.5 text-xs">{formatDate(order.created_at)}</p>
+        </div>
+        <div className="ml-auto flex items-center gap-3">
+          <p className="text-base font-semibold tabular-nums text-slate-900">{formatCurrency(order.grand_total)}</p>
+          {action}
+        </div>
       </div>
     </FieldSection>
   );
@@ -206,9 +210,9 @@ export function OrderTimelineCard({ order }) {
   return (
     <FieldSection title="Timeline">
       <ol className="space-y-3">
-        {[...trails].reverse().map((trail, index) => (
+        {[...trails].reverse().map((trail) => (
           <li key={trail.id} className="flex items-start gap-3">
-            <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${index === 0 ? "bg-slate-900" : "bg-slate-300"}`} aria-hidden="true" />
+            <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-emerald-600" aria-hidden="true" />
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline justify-between gap-3">
                 <p className="text-sm font-semibold text-slate-900">{trail.description || statusLabel(trail.order_status)}</p>

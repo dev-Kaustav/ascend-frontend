@@ -352,7 +352,7 @@ test("returning to the tab refreshes, but not again straight away", () => {
 // Issued invoice: when it is offered, what it is called, how it is handed to the browser
 // ======================================================================================================
 
-const PDF_COPY = "Your invoice will be available after dispatch.";
+const PDF_COPY = "Your invoice will be available once your order is accepted.";
 
 test("an issued invoice is offered for download", () => {
   for (const status of ["PENDING", "READY_TO_SHIP", "OUT_FOR_DELIVERY", "DELIVERED", "RETURNED", "CANCELLED"]) {
@@ -360,14 +360,12 @@ test("an issued invoice is offered for download", () => {
   }
 });
 
-test("before dispatch, no invoice is explained, not hidden", () => {
-  for (const status of ["PENDING", "READY_TO_SHIP"]) {
-    assert.deepEqual(invoiceNote({ status, invoice_available: false }), { kind: "pending", text: PDF_COPY }, status);
-  }
+test("before acceptance, the invoice availability is explained", () => {
+  assert.deepEqual(invoiceNote({ status: "PENDING", invoice_available: false }), { kind: "pending", text: PDF_COPY });
 });
 
-test("where no dispatch is coming or it has already happened, no promise is made", () => {
-  for (const status of ["CANCELLED", "RETURNED", "OUT_FOR_DELIVERY", "DELIVERED", "SOMETHING_NEW"]) {
+test("outside pending orders, no acceptance promise is made", () => {
+  for (const status of ["READY_TO_SHIP", "DRIVER_ASSIGNED", "CANCELLED", "RETURNED", "OUT_FOR_DELIVERY", "DELIVERED", "SOMETHING_NEW"]) {
     assert.deepEqual(invoiceNote({ status, invoice_available: false }), { kind: "none" }, status);
   }
 });
@@ -563,12 +561,12 @@ test("a failed invoice is worded locally; a stale or ended session is not", () =
   assert.equal(describeInvoiceError({ status: 401, reason: "session-expired" }).kind, "signed-out");
 });
 
-test("a rider being assigned reads to the shop as ready to ship, with the invoice still ahead", () => {
+test("a rider being assigned reads as ready to ship without promising a future invoice", () => {
   assert.equal(statusLabel("DRIVER_ASSIGNED"), "Ready to ship");
   const progress = statusProgress("DRIVER_ASSIGNED");
   assert.deepEqual(
     progress.stages.map((stage) => [stage.status, stage.state]),
     [["PENDING", "done"], ["READY_TO_SHIP", "current"], ["OUT_FOR_DELIVERY", "upcoming"], ["DELIVERED", "upcoming"]]
   );
-  assert.equal(invoiceNote({ status: "DRIVER_ASSIGNED", invoice_available: false }).kind, "pending");
+  assert.equal(invoiceNote({ status: "DRIVER_ASSIGNED", invoice_available: false }).kind, "none");
 });

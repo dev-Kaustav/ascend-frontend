@@ -24,7 +24,7 @@ export default function AdminWorkspacePage() {
     {
       key: "company-profile",
       label: "Company Profile",
-      description: "Supplier details stamped onto every invoice at dispatch.",
+      description: "Supplier details stamped onto every invoice at acceptance.",
       roles: ["ADMIN"],
       render: () => <CompanyProfilePanel />
     },

@@ -37,9 +37,11 @@ test('sending out needs a rider, delivering takes the payment', () => {
   assert.deepEqual(ROLES.filter(needsRiderList), ['ADMIN', 'WAREHOUSE_MANAGER']);
 });
 
-test('the order PDF: the office and salesmen, never for an order cancelled before dispatch', () => {
-  const open = { status: 'PENDING' };
-  assert.deepEqual(ROLES.filter((role) => can(role, 'downloadPdf', open)), ['ADMIN', 'ACCOUNTANT', 'WAREHOUSE_MANAGER', 'SALESMAN']);
+test('the order PDF is available after acceptance, including older orders missing an invoice', () => {
+  for (const status of ['PENDING', 'READY_TO_SHIP', 'OUT_FOR_DELIVERY', 'DELIVERED', 'CANCELLED']) {
+    assert.deepEqual(ROLES.filter((role) => can(role, 'downloadPdf', { status })), ['READY_TO_SHIP', 'OUT_FOR_DELIVERY', 'DELIVERED'].includes(status) ? ['ADMIN', 'ACCOUNTANT', 'WAREHOUSE_MANAGER', 'SALESMAN'] : []);
+    assert.deepEqual(ROLES.filter((role) => can(role, 'downloadPdf', { status, invoice_number: 'INV-1' })), ['ADMIN', 'ACCOUNTANT', 'WAREHOUSE_MANAGER', 'SALESMAN']);
+  }
   assert.equal(can('ADMIN', 'downloadPdf', { status: 'CANCELLED' }), false);
   assert.equal(can('ADMIN', 'downloadPdf', { status: 'CANCELLED', invoice_number: 'INV-1' }), true);
 });
