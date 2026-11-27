@@ -9,7 +9,7 @@ const ENTITY_LABELS = {
   brands:     { label: "Brands",     columns: "Name · POC Name · POC Phone · POC Email" },
   retailers:  { label: "Retailers",  columns: "Name · Mobile · Address · City · State · Pincode · GST · Assigned Salesman" },
   warehouses: { label: "Warehouses", columns: "Name · Location · Address · City · State · Pincode · Manager Name" },
-  skus:       { label: "SKUs",       columns: "Name · Brand Name · HSN · MRP · Rate · DLP · Discount · SGST% · CGST% · IGST% · Weight · Dimensions" },
+  skus:       { label: "SKUs",       columns: "Name · Code · Brand · Category · HSN · MRP · Discount % · SGST/CGST/IGST % · DLP · Net Weight (g) · Pack Type · Units per Pack · Image URL" },
   beats:      { label: "Beats",      columns: "Name · Warehouse Name" },
 };
 
