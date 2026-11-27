@@ -318,7 +318,7 @@ export default function AdminCatalog() {
 
   return (
     <div className="space-y-6">
-      <CategoriesSection categories={categories} onSaved={loadCategories} />
+      <CategoriesSection categories={categories} skus={skus} onSaved={loadCategories} />
       <SectionCard
         title="SKU Catalog"
         subtitle={`${filteredSkus.length} of ${skuRows.length} SKUs`}

@@ -23,7 +23,7 @@ function IconThumbnail({ url, name }) {
 
 // Categories are add / rename / reorder / icon only (D-13): there is deliberately no delete,
 // because removing one would silently uncategorise every SKU that uses it.
-export default function CategoriesSection({ categories, onSaved }) {
+export default function CategoriesSection({ categories, skus, onSaved }) {
   const editor = useInlineRowEditor({
     blank: blankCategory,
     toForm: useCallback(
@@ -48,10 +48,19 @@ export default function CategoriesSection({ categories, onSaved }) {
     onSaved
   });
 
+  const skuCountByCategory = useMemo(() => {
+    const counts = new Map();
+    (skus || []).forEach((sku) => {
+      if (!sku?.category_id) return;
+      counts.set(sku.category_id, (counts.get(sku.category_id) || 0) + 1);
+    });
+    return counts;
+  }, [skus]);
+
   const columns = useMemo(
     () => [
       {
-        header: "Order",
+        header: "Sort order",
         accessorKey: "sort_order",
         meta: { type: "number" },
         cell: ({ row }) =>
@@ -73,6 +82,12 @@ export default function CategoriesSection({ categories, onSaved }) {
           )
       },
       {
+        header: "SKUs",
+        id: "sku_count",
+        meta: { type: "number" },
+        cell: ({ row }) => (row.original.__draft ? "—" : skuCountByCategory.get(row.original.id) || 0)
+      },
+      {
         header: "Icon",
         accessorKey: "icon_url",
         cell: ({ row }) =>
@@ -88,7 +103,7 @@ export default function CategoriesSection({ categories, onSaved }) {
         cell: ({ row }) => <RowActions editor={editor} row={row} onEdit={editor.startEdit} />
       }
     ],
-    [editor]
+    [editor, skuCountByCategory]
   );
 
   return (
