@@ -60,6 +60,7 @@ test('cash collection follows the server flag, and only for a salesman', () => {
 test('shops: the office manages them, a salesman adds through requests, the office sees what shops owe', () => {
   assert.deepEqual(ROLES.filter((role) => can(role, 'addRetailer')), ['ADMIN', 'SALESMAN']);
   assert.deepEqual(ROLES.filter((role) => can(role, 'manageRetailers')), ['ADMIN']);
+  assert.deepEqual(ROLES.filter((role) => can(role, 'seeBeats')), ['ADMIN', 'SALESMAN']);
   assert.deepEqual(ROLES.filter((role) => can(role, 'seeOutstanding')), ['ADMIN', 'ACCOUNTANT']);
   assert.deepEqual(ROLES.filter((role) => can(role, 'orderDesk')), ['ADMIN', 'ACCOUNTANT', 'WAREHOUSE_MANAGER']);
 });

@@ -14,15 +14,16 @@ import { can } from "@/lib/policy";
 
 // The shops. A phone gets the app list for every role; the office at a desk keeps the retailers
 // workspace (directory, beats, coverage, outstanding). A salesman gets the app list at any width.
-// On a phone the admin also gets the beats beside the shops (what each shop owes is on its own
-// screen); the accountant, who has no beats, keeps the outstanding list there instead.
+// On a phone the admin, and a salesman at any width, also get the beats beside the shops (what each
+// shop owes is on its own screen); the accountant, who has no beats, keeps the outstanding list
+// there instead.
 export default function RetailersPage() {
   const { role } = useAuth();
   const isDesktop = useIsDesktop();
 
   if (isDesktop === null) return null;
   if (isDesktop && can(role, "orderDesk")) return <RetailersWorkspace />;
-  if (can(role, "manageRetailers")) return <ShopsWith second={["beats", "Beats"]} render={() => <BeatList />} />;
+  if (can(role, "seeBeats")) return <ShopsWith second={["beats", "Beats"]} render={() => <BeatList />} />;
   if (can(role, "seeOutstanding")) return <ShopsWith second={["outstanding", "Outstanding"]} render={() => <Outstanding />} />;
   return <RetailerList />;
 }

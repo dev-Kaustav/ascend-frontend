@@ -51,6 +51,6 @@ test('screens below a tab get a title and a parent for the back arrow', () => {
   assert.equal(getChildScreen('/app/retailers/beats/none').parent, '/app/retailers?view=beats');
   assert.equal(getChildScreen('/app/retailers/9').title, 'Shop');
   assert.equal(getChildScreen('/app/retailers'), null);
-  assert.ok(getWorkspaceRuleForPath('/app/retailers/beats/1').roles.every(role => role === 'ADMIN'));
+  assert.deepEqual(getWorkspaceRuleForPath('/app/retailers/beats/1').roles, ['ADMIN', 'SALESMAN']);
   assert.ok(getWorkspaceRuleForPath('/app/retailers/9').roles.includes('SALESMAN'));
 });
