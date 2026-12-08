@@ -174,6 +174,12 @@ export default function OrderForm() {
     setLines((prev) => ({ ...prev, [id]: { ...prev[id], quantity } }));
   };
 
+  // A typed count, in the stepper's unit: 384 pieces should not mean 384 taps.
+  const setCount = (sku, count) => {
+    const id = String(sku.id);
+    setLines((prev) => ({ ...prev, [id]: { ...prev[id], quantity: count * packSize(sku) } }));
+  };
+
   const setPackPrice = (skuId, value) =>
     setLines((prev) => (prev[skuId] ? { ...prev, [skuId]: { ...prev[skuId], packPrice: value } } : prev));
 
@@ -340,10 +346,10 @@ export default function OrderForm() {
                       <button type="button" onClick={() => step(sku, -1)} aria-label={`One ${unit} less of ${sku?.name}`} className="flex h-full w-11 cursor-pointer items-center justify-center">
                         <Minus className="h-4 w-4" strokeWidth={2.5} />
                       </button>
-                      <span className="flex min-w-[4.5rem] items-baseline justify-center gap-1 px-1" aria-label={`${quantity / size} ${unit}`}>
-                        <span className="text-base font-semibold tabular-nums">{quantity / size}</span>
+                      <label className="flex min-w-[4.5rem] items-baseline justify-center gap-1 px-1">
+                        <CountInput value={quantity / size} onCommit={(count) => setCount(sku, count)} label={`${unit} of ${sku?.name}`} />
                         <span className="text-sm text-white/70">{unit}</span>
-                      </span>
+                      </label>
                       <button type="button" onClick={() => step(sku, 1)} aria-label={`One ${unit} more of ${sku?.name}`} className="flex h-full w-11 cursor-pointer items-center justify-center">
                         <Plus className="h-4 w-4" strokeWidth={2.5} />
                       </button>
@@ -453,6 +459,32 @@ export default function OrderForm() {
 
 // A labelled native select: on a phone it opens the system picker, which is clearer than a row
 // of pill buttons and keeps every field the same height.
+// The stepper's count, typed. Only whole positive counts reach the order; while the box is being
+// edited it may be empty, and leaving it empty puts the last good count back (− removes a product).
+function CountInput({ value, onCommit, label }) {
+  const [draft, setDraft] = useState(null);
+  return (
+    <input
+      type="text"
+      inputMode="numeric"
+      pattern="[0-9]*"
+      maxLength={5}
+      aria-label={label}
+      value={draft ?? String(value)}
+      onFocus={(event) => { setDraft(String(value)); event.currentTarget.select(); }}
+      onChange={(event) => {
+        const text = event.target.value.replace(/\D/g, "");
+        setDraft(text);
+        if (Number(text) > 0) onCommit(Number(text));
+      }}
+      onBlur={() => setDraft(null)}
+      onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
+      style={{ width: `${Math.max(String(draft ?? value).length, 1) + 1}ch` }}
+      className="bg-transparent text-center text-base font-semibold tabular-nums text-white outline-none focus:rounded focus:bg-white/15"
+    />
+  );
+}
+
 function FieldSelect({ label, value, onChange, options, disabled = false }) {
   return (
     <label className="flex min-w-0 flex-col gap-1.5">

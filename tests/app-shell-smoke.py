@@ -179,10 +179,19 @@ def check_phone(browser, role, width, height):
         page.get_by_role("listbox").get_by_role("option", name="Dear drink").first.dispatch_event("mousedown")
         page.get_by_role("combobox", name="Add a product").click(force=True)
         page.get_by_role("listbox").get_by_role("option").first.dispatch_event("mousedown")
+        # The count is typed in the stepper's unit: 32 ladi of 12 is 384 pieces, no tapping.
+        count = page.get_by_role("textbox", name="ladi of Roasted Peanuts - Hing MRP 10")
+        count.fill("")
+        count.blur()
+        assert count.input_value() == "1", f"{tag}: an emptied count should put the last one back"
+        count.fill("32")
+        assert "384 pcs" in page.locator("li").filter(has=count).inner_text(), f"{tag}: typed count not applied"
+        page.screenshot(path=str(OUT / f"{tag}-typed-count.png"))
         page.get_by_role("button", name="Create order").filter(visible=True).first.click(force=True)
         page.wait_for_timeout(800)
         posts = [body for method, path, body in sent if method == "POST" and path == "/orders"]
         assert posts, f"{tag}: the order form did not post"
+        assert posts[0]["items"][0]["quantity"] == 384, f"{tag}: typed count posted {posts[0]['items']}"
         if role == "ADMIN":
             assert posts[0].get("salesman_id") == 7, f"{tag}: the shop's salesman was not sent: {posts[0]}"
         else:
