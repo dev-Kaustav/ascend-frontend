@@ -178,14 +178,6 @@ export default function DriverOrders() {
                     seconds on a market street. "Saving…" would read as a hung button. */}
                 {rowUpdate.saving ? "Getting location…" : "Mark Delivered"}
               </button>
-              <button
-                type="button"
-                disabled={rowUpdate.saving}
-                onClick={() => handleStatusUpdate(order.id, "CANCELLED")}
-                className="inline-flex min-h-[48px] cursor-pointer items-center justify-center rounded-full border border-rose-300 bg-white px-4 text-xs font-semibold uppercase tracking-widest text-rose-600 transition-transform active:scale-[0.98] disabled:opacity-60"
-              >
-                {rowUpdate.saving ? "Saving…" : "Refused"}
-              </button>
               {rowUpdate.error && <span className="text-rose-500">{rowUpdate.error}</span>}
             </div>
           );

@@ -42,6 +42,10 @@ export default function OrderActionBar({ order, role, drivers, onUpdate, fallbac
   const needsInput = Boolean(step?.needs);
 
   async function submitAction(nextStatus) {
+    // A delivered bill has gone out and may be paid: cancelling it is never a single slip.
+    if (nextStatus === "CANCELLED" && order.status === "DELIVERED" && !window.confirm(
+      `Cancel the delivered bill for order #${order.id}? Its stock goes back to the warehouse and it drops out of sales and outstanding. The invoice is kept, and any payment taken will need refunding.`
+    )) return;
     setSaving(true);
     setError("");
     try {
