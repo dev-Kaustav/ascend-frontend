@@ -7,6 +7,7 @@ import { getCoords } from "@/lib/geo";
 import { can, cancelLabel as cancelLabelFor, nextStep } from "@/lib/policy";
 import MobileActionBar, { BAR_ACTION_DANGER, BAR_ACTION_PRIMARY } from "@/components/layout/MobileActionBar";
 import MobileSheet from "@/components/layout/MobileSheet";
+import { billNumber } from "@/lib/orderStatus";
 
 // A rider or payment field: thumb-sized in the phone sheet, desk-sized in the desktop row.
 const FIELD =
@@ -44,7 +45,7 @@ export default function OrderActionBar({ order, role, drivers, onUpdate, fallbac
   async function submitAction(nextStatus) {
     // A delivered bill has gone out and may be paid: cancelling it is never a single slip.
     if (nextStatus === "CANCELLED" && order.status === "DELIVERED" && !window.confirm(
-      `Cancel the delivered bill for order #${order.id}? Its stock goes back to the warehouse and it drops out of sales and outstanding. The invoice is kept, and any payment taken will need refunding.`
+      `Cancel the delivered bill ${billNumber(order.invoice_number, order.status)}? Its stock goes back to the warehouse and it drops out of sales and outstanding. The invoice is kept, and any payment taken will need refunding.`
     )) return;
     setSaving(true);
     setError("");
@@ -218,7 +219,7 @@ export default function OrderActionBar({ order, role, drivers, onUpdate, fallbac
         )}
       </MobileActionBar>
 
-      <MobileSheet open={moreOpen} title={`Order #${order.id}`} onClose={() => setMoreOpen(false)}>
+      <MobileSheet open={moreOpen} title={billNumber(order.invoice_number, order.status)} onClose={() => setMoreOpen(false)}>
         {moreActions}
         {canCancel && (
           <button

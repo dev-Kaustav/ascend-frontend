@@ -28,6 +28,7 @@ export default function WarehouseInventory() {
   const [ledger, setLedger] = useState(null);
   const [view, setView] = useState("all");
   const [search, setSearch] = useState("");
+  const [brand, setBrand] = useState("");
   const [kind, setKind] = useState("");
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState(null);
@@ -84,9 +85,11 @@ export default function WarehouseInventory() {
     return () => { active = false; };
   }, [selectedId, period, warehouse]);
 
+  // The brands that have SKUs here, for the brand filter.
+  const brands = useMemo(() => [...new Set((overview?.skus || []).map((sku) => sku.brand_name).filter(Boolean))].sort(), [overview]);
   const rows = useMemo(() => (overview?.skus || []).filter((sku) =>
-    (view === "all" || sku[view]) && `${sku.name} ${sku.code || ""}`.toLowerCase().includes(search.toLowerCase())
-  ), [overview, view, search]);
+    (view === "all" || sku[view]) && (!brand || sku.brand_name === brand) && `${sku.name} ${sku.code || ""} ${sku.brand_name || ""}`.toLowerCase().includes(search.toLowerCase())
+  ), [overview, view, brand, search]);
   const movements = useMemo(() => (ledger?.movements || []).filter((row) =>
     (!kind || (kind === "ADJUST" ? row.transaction_type.startsWith("ADJUST_") : row.transaction_type === kind)) && `${row.sku_name} ${row.sku_code || ""}`.toLowerCase().includes(search.toLowerCase())
   ), [ledger, kind, search]);
@@ -132,7 +135,8 @@ export default function WarehouseInventory() {
       <div className="flex flex-wrap items-center gap-2 max-lg:[&_select]:min-h-[44px]">
         <PeriodSelect value={period} onChange={(value) => { setPeriod(value); setPage(1); }} />
         <div className="w-44"><SelectBar size="sm" aria-label="Warehouse" value={warehouse} onChange={(event) => { setWarehouse(event.target.value); setPage(1); }}><option value="">All warehouses</option>{warehouses.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</SelectBar></div>
-        <InputBar type="search" size="sm" aria-label="Search SKU" placeholder="Search SKU name or code" className="min-w-[180px] flex-1 lg:max-w-xs" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} />
+        <div className="w-44"><SelectBar size="sm" aria-label="Brand" value={brand} onChange={(event) => { setBrand(event.target.value); setPage(1); }}><option value="">All brands</option>{brands.map((name) => <option key={name} value={name}>{name}</option>)}</SelectBar></div>
+        <InputBar type="search" size="sm" aria-label="Search SKU" placeholder="Search SKU, code or brand" className="min-w-[180px] flex-1 lg:max-w-xs" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} />
         <button type="button" className={`${BUTTON} ml-auto`} onClick={() => setRetry((value) => value + 1)}>Refresh</button>
       </div>
       {error || exportError ? <div role="alert" className="rounded-md border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{error || exportError} <button type="button" className="font-semibold underline" onClick={() => setRetry((value) => value + 1)}>Retry</button></div> : null}
@@ -153,7 +157,7 @@ export default function WarehouseInventory() {
             </dl>
             <p className="mt-2 text-xs text-muted">Lasts {sku.days_left === null ? "—" : `${sku.days_left} days`} · Expiry {formatDate(sku.earliest_expiry)}</p>
           </button>
-        )} data={rows} containerClassName="max-h-[400px] overflow-y-auto [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10 [&_thead]:bg-white" onRowClick={(sku) => setSelectedId(sku.sku_id)} emptyLabel={loading ? "Loading stock…" : search ? "No SKUs match your search." : VIEWS.find((item) => item.key === view).empty} />
+        )} data={rows} containerClassName="max-h-[400px] overflow-y-auto [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10 [&_thead]:bg-white" onRowClick={(sku) => setSelectedId(sku.sku_id)} emptyLabel={loading ? "Loading stock…" : search || brand ? "No SKUs match your search." : VIEWS.find((item) => item.key === view).empty} />
         {totals ? <p className="border-t border-line pt-3 text-right text-sm tabular-nums text-muted">All SKUs · Received {formatCount(totals.received)} · Dispatched {formatCount(totals.dispatched)} · Returned {formatCount(totals.returned)} · Value {formatCurrency(totals.value)}</p> : null}
       </section>
       <section className="rounded-lg border border-line bg-white p-4">

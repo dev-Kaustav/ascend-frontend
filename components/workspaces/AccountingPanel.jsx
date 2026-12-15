@@ -9,7 +9,7 @@ import SectionCard from "@/components/layout/SectionCard";
 import DataTable from "@/components/tables/DataTable";
 import LineChartCard from "@/components/charts/LineChartCard";
 import BarChartCard from "@/components/charts/BarChartCard";
-import InvoiceCell from "@/components/ui/InvoiceCell";
+import { billNumber } from "@/lib/orderStatus";
 
 // Every figure here comes from the server (app/services/metrics.py): what shops owe is the same
 // number the dashboard and Retailers › Outstanding show; this screen adds nothing up.
@@ -143,9 +143,9 @@ export default function AdminAccounting({ warehouseId }) {
   const paymentColumns = useMemo(
     () => [
       {
-        header: "Order ID",
+        header: "Invoice #",
         accessorKey: "order_id",
-        cell: ({ row }) => `#${row.original.order_id}`
+        cell: ({ row }) => billNumber(row.original.invoice_number)
       },
       {
         header: "Retailer",
@@ -179,14 +179,9 @@ export default function AdminAccounting({ warehouseId }) {
         cell: ({ row }) => row.original.credit_note_number || row.original.id
       },
       {
-        header: "Order",
-        accessorKey: "order_id",
-        cell: ({ row }) => `#${row.original.order_id}`
-      },
-      {
         header: "Invoice #",
         accessorKey: "invoice_number",
-        cell: ({ row }) => <InvoiceCell invoiceNumber={row.original.original_invoice_number} />
+        cell: ({ row }) => billNumber(row.original.original_invoice_number)
       },
       {
         header: "Amount",

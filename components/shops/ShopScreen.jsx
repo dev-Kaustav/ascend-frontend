@@ -11,7 +11,7 @@ import SegmentedTabs from "@/components/field/SegmentedTabs";
 import { daysAgo, ShopActions, ShopAvatar } from "@/components/shops/ShopParts";
 import { apiEndpoints } from "@/lib/api";
 import { formatCurrency, formatDate } from "@/lib/format";
-import { STATUS_TONE, statusLabel } from "@/lib/orderStatus";
+import { STATUS_TONE, billNumber, statusLabel } from "@/lib/orderStatus";
 import { can } from "@/lib/policy";
 import { queryPath } from "@/lib/query";
 import useBackNavigation from "@/lib/hooks/useBackNavigation";
@@ -98,8 +98,8 @@ function Orders({ shopId }) {
           <OrderRow
             key={order.id}
             href={`/app/orders/${order.id}`}
-            title={`Order #${order.id}`}
-            detail={[formatDate(order.created_at || order.order_date), order.invoice_number].filter(Boolean).join(" · ")}
+            title={billNumber(order.invoice_number, order.status)}
+            detail={formatDate(order.created_at || order.order_date)}
             amount={formatCurrency(order.total_amount)}
             // Phones have no room for the status column; it goes under the amount there.
             note={<span className="sm:hidden">{statusLabel(order.status)}</span>}
@@ -145,7 +145,7 @@ function Outstanding({ report }) {
               <OrderRow
                 key={bill.order_id}
                 href={`/app/orders/${bill.order_id}`}
-                title={`Order #${bill.order_id}${bill.invoice_number ? ` · ${bill.invoice_number}` : ""}`}
+                title={billNumber(bill.invoice_number, bill.status)}
                 detail={`${formatDate(bill.created_at)} · ${bill.days} ${bill.days === 1 ? "day" : "days"} old`}
                 amount={formatCurrency(bill.pending)}
                 note={bill.pending !== bill.total ? `of ${formatCurrency(bill.total)}` : null}

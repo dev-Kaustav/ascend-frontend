@@ -5,6 +5,7 @@ import { formatDate } from "@/lib/format";
 import { useAuth } from "@/components/auth/AuthProvider";
 import useOrderDetail from "@/lib/hooks/useOrderDetail";
 import OrderActionBar from "@/components/orders/OrderActionBar";
+import { billNumber } from "@/lib/orderStatus";
 import {
   Facts,
   History,
@@ -32,7 +33,7 @@ export default function OrderDesk({ orderId, onClose, onOrderUpdate }) {
   }
 
   if (!orderId) return null;
-  if (loading && !order) return <p className="p-6 text-sm text-muted">Loading order #{orderId}…</p>;
+  if (loading && !order) return <p className="p-6 text-sm text-muted">Loading order…</p>;
   if (error && !order) return <p className="p-6 text-sm text-[#c4242a]">{error}</p>;
   if (!order) return <p className="p-6 text-sm text-muted">Order not found.</p>;
 
@@ -41,7 +42,7 @@ export default function OrderDesk({ orderId, onClose, onOrderUpdate }) {
       <header className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="flex items-center gap-2.5">
-            <h2 className="text-xl font-semibold text-ink">Order #{order.id}</h2>
+            <h2 className="text-xl font-semibold text-ink">{billNumber(order.invoice_number, order.status)}</h2>
             <StatusPill status={order.status} />
           </div>
           <p className="mt-1 truncate text-sm text-muted">

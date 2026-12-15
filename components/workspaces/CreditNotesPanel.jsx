@@ -6,6 +6,7 @@ import { formatCurrency, formatDate, formatNumber } from "@/lib/format";
 import StatCard from "@/components/layout/StatCard";
 import SectionCard from "@/components/layout/SectionCard";
 import DataTable from "@/components/tables/DataTable";
+import { billNumber } from "@/lib/orderStatus";
 
 function getCreditNoteAmount(note) {
   if (!note) return 0;
@@ -94,9 +95,9 @@ export default function AdminCreditNotes() {
         cell: ({ row }) => row.original.credit_note_number || row.original.id
       },
       {
-        header: "Order ID",
+        header: "Invoice #",
         accessorKey: "order_id",
-        cell: ({ row }) => `#${row.original.order_id}`
+        cell: ({ row }) => billNumber(row.original.original_invoice_number)
       },
       {
         header: "Amount",

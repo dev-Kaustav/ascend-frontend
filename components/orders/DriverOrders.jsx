@@ -9,8 +9,8 @@ import FieldOrderCard from "@/components/field/FieldOrderCard";
 import FieldStatusFilters from "@/components/field/FieldStatusFilters";
 import SectionCard from "@/components/layout/SectionCard";
 import DataTable from "@/components/tables/DataTable";
-import InvoiceCell from "@/components/ui/InvoiceCell";
 import { getCoords } from "@/lib/geo";
+import { billNumber } from "@/lib/orderStatus";
 
 function getOrderDate(order) {
   return order?.created_at || order?.order_date || null;
@@ -76,12 +76,7 @@ export default function DriverOrders() {
       meta: { mobilePrimary: true },
       cell: ({ row }) => (
         <div>
-          <p className="font-semibold text-slate-900">#{row.original.id}</p>
-          <InvoiceCell
-            invoiceNumber={row.original.invoice_number}
-            status={row.original.status}
-            className="text-xs"
-          />
+          <p className={row.original.invoice_number ? "font-semibold text-slate-900" : "text-slate-500"}>{billNumber(row.original.invoice_number, row.original.status)}</p>
         </div>
       ),
     },

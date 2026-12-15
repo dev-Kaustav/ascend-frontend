@@ -107,15 +107,17 @@ export default function OrderForm() {
   );
 
   const skuMap = useMemo(() => new Map(skus.map((sku) => [String(sku.id), sku])), [skus]);
-  // The dropdown offers the brand's products not yet on the order; added ones are edited below.
+  // The dropdown offers the brand's products not yet on the order, cheapest MRP first; added ones
+  // are edited below.
   const productOptions = useMemo(
     () =>
       skus
         .filter((sku) => (!brandId || String(sku.brand_id) === brandId) && !lines[String(sku.id)])
+        .sort((a, b) => listPriceOf(a) - listPriceOf(b) || (a.name || "").localeCompare(b.name || ""))
         .map((sku) => ({
           value: String(sku.id),
           label: sku.name || sku.code || `SKU ${sku.id}`,
-          hint: `${formatRupee(defaultUnitPrice(sku) * packSize(sku))} / ${packLabel(sku)}`,
+          hint: `MRP ${formatRupee(listPriceOf(sku))} · ${formatRupee(defaultUnitPrice(sku) * packSize(sku))} / ${packLabel(sku)}`,
           keywords: [sku.code]
         })),
     [skus, brandId, lines]

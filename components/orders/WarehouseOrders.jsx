@@ -9,6 +9,7 @@ import FieldStatusFilters from "@/components/field/FieldStatusFilters";
 import SectionCard from "@/components/layout/SectionCard";
 import DataTable from "@/components/tables/DataTable";
 import { can, cancelLabel, nextStep } from "@/lib/policy";
+import { billNumber } from "@/lib/orderStatus";
 
 function getOrderDate(order) {
   return order?.created_at || order?.order_date || order?.date || null;
@@ -125,9 +126,9 @@ export default function WarehouseOrders() {
   const columns = useMemo(
     () => [
       {
-        header: "Order ID",
+        header: "Invoice #",
         accessorKey: "id",
-        cell: ({ row }) => <span className="font-semibold text-slate-900">#{row.original.id}</span>
+        cell: ({ row }) => <span className={row.original.invoice_number ? "font-semibold text-slate-900" : "text-slate-500"}>{billNumber(row.original.invoice_number, row.original.status)}</span>
       },
       {
         header: "Warehouse",

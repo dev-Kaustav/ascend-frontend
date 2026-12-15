@@ -201,7 +201,9 @@ export default function SearchSelect({
         </button>
       ) : null}
       {open && !disabled ? (
-        <div className="absolute left-0 right-0 z-50 mt-1 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg">
+        // On touch the panel opens over the box itself, so its search field takes the box's place:
+        // one search field on screen, not the box with a second one under it.
+        <div className={`absolute left-0 right-0 z-50 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg ${touch ? "top-0" : "mt-1"}`}>
           {touch ? (
             <div className="relative border-b border-slate-100 p-2">
               <svg aria-hidden="true" viewBox="0 0 24 24" className="pointer-events-none absolute left-5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
@@ -213,7 +215,7 @@ export default function SearchSelect({
                   setHighlightIndex(0);
                 }}
                 onKeyDown={handleKeyDown}
-                placeholder="Type to search"
+                placeholder={placeholder}
                 aria-label={`Search ${ariaLabel || placeholder}`}
                 aria-controls={`${instanceId}-listbox`}
                 autoComplete="off"
@@ -238,8 +240,9 @@ export default function SearchSelect({
                     event.preventDefault();
                     commit(option);
                   }}
+                  // Touch has no keyboard cursor, so no row is lit before a finger picks one.
                   className={`cursor-pointer px-3.5 py-2 text-sm [@media(pointer:coarse)]:py-3 ${
-                    index === highlightIndex ? "bg-slate-100 text-slate-900" : "text-slate-700"
+                    index === highlightIndex && !touch ? "bg-slate-100 text-slate-900" : "text-slate-700"
                   }`}
                 >
                   <div>{highlight(option.label, query.trim())}</div>

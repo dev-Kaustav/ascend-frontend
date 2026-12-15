@@ -7,7 +7,7 @@ import StatCard from "@/components/layout/StatCard";
 import SectionCard from "@/components/layout/SectionCard";
 import DateRangeFilter from "@/components/ui/DateRangeFilter";
 import DataTable from "@/components/tables/DataTable";
-import InvoiceCell from "@/components/ui/InvoiceCell";
+import { billNumber } from "@/lib/orderStatus";
 
 const PAGE_SIZE = 50;
 const VIEWS = ["Order-wise", "Salesman Summary", "Outlet Summary"];
@@ -102,12 +102,7 @@ export default function OutstandingPanel({ warehouseId }) {
       {
         header: "Bill No",
         accessorKey: "invoice_number",
-        cell: ({ row }) => <InvoiceCell invoiceNumber={row.original.invoice_number} />,
-      },
-      {
-        header: "Order",
-        accessorKey: "order_id",
-        cell: ({ row }) => `#${row.original.order_id}`,
+        cell: ({ row }) => billNumber(row.original.invoice_number),
       },
       {
         header: "Date",

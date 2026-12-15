@@ -7,6 +7,7 @@ import PeriodSelect, { ALL_TIME, describePeriod, periodQuery } from "@/component
 import SectionCard from "@/components/layout/SectionCard";
 import { PeriodColumns } from "@/components/charts/LedgerCharts";
 import DataTable from "@/components/tables/DataTable";
+import { billNumber } from "@/lib/orderStatus";
 
 function getPaymentDate(payment) {
   return payment?.created_at || payment?.payment_date || payment?.date || null;
@@ -60,9 +61,9 @@ export default function AdminCashCollection() {
   const columns = useMemo(
     () => [
       {
-        header: "Order",
+        header: "Invoice #",
         accessorKey: "order_id",
-        cell: ({ row }) => `#${row.original.order_id}`
+        cell: ({ row }) => billNumber(row.original.invoice_number)
       },
       {
         header: "Amount",

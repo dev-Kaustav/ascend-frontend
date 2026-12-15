@@ -4,7 +4,7 @@ import dayjs from "dayjs";
 import { MapPin } from "lucide-react";
 import { formatCurrency, formatDate, formatDateTime, toTitleCase } from "@/lib/format";
 import { itemName, lineDiscount, lineQuantity, lineRate } from "@/lib/orderLines";
-import { orderProgress, statusLabel } from "@/lib/orderStatus";
+import { billNumber, orderProgress, statusLabel } from "@/lib/orderStatus";
 import FieldSection from "@/components/field/FieldSection";
 
 // The order, read like an app: one card per question (who and where it stands, what is on it, what
@@ -51,7 +51,7 @@ export function OrderHeaderCard({ order, action }) {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
         <div className="text-sm text-slate-500">
-          <p>Order #{order.id}</p>
+          <p>{billNumber(order.invoice_number, order.status)}</p>
           <p className="mt-0.5 text-xs">{formatDate(order.created_at)}</p>
         </div>
         <div className="ml-auto flex items-center gap-3">

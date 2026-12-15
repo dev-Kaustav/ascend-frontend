@@ -10,7 +10,7 @@ import FieldFeedback from "@/components/field/FieldFeedback";
 import FieldOrderCard from "@/components/field/FieldOrderCard";
 import SectionCard from "@/components/layout/SectionCard";
 import DataTable from "@/components/tables/DataTable";
-import InvoiceCell from "@/components/ui/InvoiceCell";
+import { billNumber } from "@/lib/orderStatus";
 
 const STATUS_OPTIONS = [
   ["ALL", "All orders"],
@@ -73,12 +73,7 @@ export default function SalesmanOrders() {
       meta: { mobilePrimary: true },
       cell: ({ row }) => (
         <div>
-          <p className="font-semibold text-slate-900">#{row.original.id}</p>
-          <InvoiceCell
-            invoiceNumber={row.original.invoice_number}
-            status={row.original.status}
-            className="text-xs"
-          />
+          <p className={row.original.invoice_number ? "font-semibold text-slate-900" : "text-slate-500"}>{billNumber(row.original.invoice_number, row.original.status)}</p>
         </div>
       ),
     },

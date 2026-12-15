@@ -28,11 +28,11 @@ export default function InvoiceCell({ invoiceNumber, status, href, className }) 
   }
 
   if (state === "NOT_YET_ISSUED") {
-    return <span className={`${PILL} ${NOT_YET_ISSUED_TONE}`}>Not yet issued</span>;
+    return <span className={`${PILL} ${NOT_YET_ISSUED_TONE}`}>Pending</span>;
   }
 
   if (state === "NEVER_ISSUED") {
-    return <span className={`${PILL} ${NEVER_ISSUED_TONE}`}>Never issued</span>;
+    return <span className={`${PILL} ${NEVER_ISSUED_TONE}`}>Not invoiced</span>;
   }
 
   return <span className="text-slate-400">—</span>;

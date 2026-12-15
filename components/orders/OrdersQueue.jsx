@@ -9,7 +9,7 @@ import { apiEndpoints, apiFetch, apiFetchBlob } from "@/lib/api";
 import { invalidateOrders, queryPath } from "@/lib/query";
 import { ORDERS_QUEUE_PAGE_SIZE } from "@/lib/screenData";
 import { formatCurrency, formatDate } from "@/lib/format";
-import { ORDER_QUEUES, PAYMENT_LABEL, PAYMENT_TONE, STATUS_LABEL, STATUS_TONE } from "@/lib/orderStatus";
+import { ORDER_QUEUES, PAYMENT_LABEL, PAYMENT_TONE, STATUS_LABEL, STATUS_TONE, billNumber } from "@/lib/orderStatus";
 import useIsDesktop from "@/lib/hooks/useIsDesktop";
 import DataTable from "@/components/tables/DataTable";
 import Pager from "@/components/tables/Pager";
@@ -137,7 +137,7 @@ export default function OrdersQueue({ role }) {
         method: "PATCH",
         body: JSON.stringify({ status: "READY_TO_SHIP" }),
       });
-      notify(`Order #${order.id} accepted. Assign a rider next.`);
+      notify(`${order.retailer_name ? `${order.retailer_name}’s order` : "Order"} accepted. Assign a rider next.`);
       refresh();
     } catch (err) {
       // A stock shortage refuses the accept with the SKU and what is available; say it as is.
@@ -199,7 +199,7 @@ export default function OrdersQueue({ role }) {
         meta: { mobilePrimary: true },
         cell: ({ row }) => (
           <div>
-            <p className="font-medium text-ink">#{row.original.id}</p>
+            <p className={row.original.invoice_number ? "font-medium text-ink" : "text-muted"}>{billNumber(row.original.invoice_number, row.original.status)}</p>
             <p className="text-xs text-muted">{formatDate(row.original.created_at)}</p>
           </div>
         ),
