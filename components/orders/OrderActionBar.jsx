@@ -8,6 +8,7 @@ import { can, cancelLabel as cancelLabelFor, nextStep } from "@/lib/policy";
 import MobileActionBar, { BAR_ACTION_DANGER, BAR_ACTION_PRIMARY } from "@/components/layout/MobileActionBar";
 import MobileSheet from "@/components/layout/MobileSheet";
 import { billNumber } from "@/lib/orderStatus";
+import useAcceptOrder from "@/components/orders/useAcceptOrder";
 
 // A rider or payment field: thumb-sized in the phone sheet, desk-sized in the desktop row.
 const FIELD =
@@ -27,6 +28,7 @@ export default function OrderActionBar({ order, role, drivers, onUpdate, fallbac
   const [error, setError] = useState("");
   const [sheetOpen, setSheetOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const { acceptOrder, acceptDialog } = useAcceptOrder();
   // An error describes the inputs that were submitted; once they change it no longer applies.
   useEffect(() => setError(""), [form]);
 
@@ -50,6 +52,11 @@ export default function OrderActionBar({ order, role, drivers, onUpdate, fallbac
     setSaving(true);
     setError("");
     try {
+      // Accepting checks the stock first and asks before supplying part of the order.
+      if (nextStatus === "READY_TO_SHIP") {
+        if (await acceptOrder(order)) onUpdate();
+        return;
+      }
       const body = { status: nextStatus };
       if (order.status === "READY_TO_SHIP" && nextStatus === "OUT_FOR_DELIVERY") {
         if (!driverId) {
@@ -157,6 +164,7 @@ export default function OrderActionBar({ order, role, drivers, onUpdate, fallbac
 
   return (
     <>
+      {acceptDialog}
       {/* Desktop: the next step as one row: its inputs, one dark primary, and cancelling as a
           quiet action at the far end. */}
       {(canPrimary || canCancel) && (

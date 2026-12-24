@@ -3,7 +3,7 @@
 import dayjs from "dayjs";
 import { MapPin } from "lucide-react";
 import { formatCurrency, formatDate, formatDateTime, toTitleCase } from "@/lib/format";
-import { itemName, lineDiscount, lineQuantity, lineRate } from "@/lib/orderLines";
+import { itemName, lineDiscount, lineQuantity, lineRate, lineShortfall } from "@/lib/orderLines";
 import { billNumber, orderProgress, statusLabel } from "@/lib/orderStatus";
 import FieldSection from "@/components/field/FieldSection";
 
@@ -109,6 +109,7 @@ export function OrderItemsCard({ order }) {
                 {lineQuantity(item)} × {lineRate(item)}
                 {lineDiscount(item) ? ` · ${lineDiscount(item)} off` : ""}
               </p>
+              {lineShortfall(item) ? <p className="text-xs text-amber-800">{lineShortfall(item)}</p> : null}
             </div>
             <p className="shrink-0 text-sm font-semibold tabular-nums text-slate-900">{formatCurrency(item.line_total)}</p>
           </li>

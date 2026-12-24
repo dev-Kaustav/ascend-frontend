@@ -16,6 +16,7 @@ import Pager from "@/components/tables/Pager";
 import { InputBar, SelectBar } from "@/components/ui/InputBars";
 import { useToast } from "@/components/ui/ToastProvider";
 import OrderDesk from "@/components/orders/OrderDesk";
+import useAcceptOrder from "@/components/orders/useAcceptOrder";
 import FieldOrderCard from "@/components/field/FieldOrderCard";
 import { can } from "@/lib/policy";
 
@@ -55,6 +56,7 @@ export default function OrdersQueue({ role }) {
   const [exporting, setExporting] = useState(false);
   const [busyOrderId, setBusyOrderId] = useState(null);
   const [selectedOrderId, setSelectedOrderId] = useState(null);
+  const { acceptOrder: acceptWithStockCheck, acceptDialog } = useAcceptOrder();
   const openOrder = (id) => (isDesktop ? setSelectedOrderId(id) : router.push(`/app/orders/${id}`));
 
   // The queue and the salesman live in the URL (?queue=, ?salesman=), so a refresh or a shared link
@@ -133,12 +135,10 @@ export default function OrdersQueue({ role }) {
   async function acceptOrder(order) {
     setBusyOrderId(order.id);
     try {
-      await apiFetch(apiEndpoints.orders.updateStatus(order.id), {
-        method: "PATCH",
-        body: JSON.stringify({ status: "READY_TO_SHIP" }),
-      });
-      notify(`${order.retailer_name ? `${order.retailer_name}’s order` : "Order"} accepted. Assign a rider next.`);
-      refresh();
+      if (await acceptWithStockCheck(order)) {
+        notify(`${order.retailer_name ? `${order.retailer_name}’s order` : "Order"} accepted. Assign a rider next.`);
+        refresh();
+      }
     } catch (err) {
       // A stock shortage refuses the accept with the SKU and what is available; say it as is.
       notify(err?.payload?.detail || err?.message || "Couldn't accept the order.", { tone: "error" });
@@ -262,6 +262,7 @@ export default function OrdersQueue({ role }) {
 
   return (
     <div className="space-y-5 max-lg:px-[2px] [&_.text-sm]:text-[14px] [&_.text-xs]:text-[12px]">
+      {acceptDialog}
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           {/* On a phone the app header already says Orders. */}

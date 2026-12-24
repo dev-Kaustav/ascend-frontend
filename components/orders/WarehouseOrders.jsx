@@ -10,6 +10,7 @@ import SectionCard from "@/components/layout/SectionCard";
 import DataTable from "@/components/tables/DataTable";
 import { can, cancelLabel, nextStep } from "@/lib/policy";
 import { billNumber } from "@/lib/orderStatus";
+import useAcceptOrder from "@/components/orders/useAcceptOrder";
 
 function getOrderDate(order) {
   return order?.created_at || order?.order_date || order?.date || null;
@@ -27,6 +28,7 @@ function nextOptions(order) {
 
 export default function WarehouseOrders() {
   const [orders, setOrders] = useState([]);
+  const { acceptOrder, acceptDialog } = useAcceptOrder();
   const [drivers, setDrivers] = useState([]);
   const [warehouses, setWarehouses] = useState([]);
   const [retailers, setRetailers] = useState([]);
@@ -106,6 +108,13 @@ export default function WarehouseOrders() {
     }
     updateRow(orderId, { saving: true, error: "" });
     try {
+      // Accepting checks the stock first and asks before supplying part of the order.
+      if (status === "READY_TO_SHIP") {
+        const accepted = await acceptOrder(orders.find((order) => order.id === orderId) || { id: orderId });
+        updateRow(orderId, { saving: false, error: "", ...(accepted ? { status: "" } : {}) });
+        if (accepted) await loadOrders(false);
+        return;
+      }
       await apiFetch(apiEndpoints.orders.updateStatus(orderId), {
         method: "PATCH",
         body: JSON.stringify({
@@ -228,6 +237,7 @@ export default function WarehouseOrders() {
 
   return (
     <div className="space-y-6">
+      {acceptDialog}
       <SectionCard
         title="Warehouse Orders"
         subtitle="Allocate stock, assign drivers, and update delivery status."

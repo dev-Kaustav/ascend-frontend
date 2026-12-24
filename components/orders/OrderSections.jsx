@@ -8,7 +8,7 @@ import { invalidateOrders } from "@/lib/query";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { formatCurrency, formatDateTime } from "@/lib/format";
 import { can } from "@/lib/policy";
-import { itemName, lineDiscount, lineQuantity, lineRate } from "@/lib/orderLines";
+import { itemName, lineDiscount, lineQuantity, lineRate, lineShortfall } from "@/lib/orderLines";
 import { orderProgress, PAYMENT_LABEL, PAYMENT_TONE, STATUS_LABEL, STATUS_TONE } from "@/lib/orderStatus";
 
 // The pieces of the desktop order desk (OrderDesk). Phones read an order through OrderCards.
@@ -88,6 +88,7 @@ export function OrderDocumentButton({ order, className }) {
 export function MoneySummary({ order }) {
   const total = order.grand_total ?? order.total_amount;
   const pending = Number(order.pending_amount) || 0;
+  const credit = Number(order.shop_credit_amount) || 0;
   const cell = "min-w-0 bg-white px-4 py-3";
   return (
     <div className="grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-line bg-line">
@@ -110,6 +111,13 @@ export function MoneySummary({ order }) {
           {formatCurrency(pending)}
         </p>
       </div>
+      {credit ? (
+        <p className="col-span-3 bg-white px-4 py-2 text-sm text-muted">
+          {credit > 0
+            ? `${formatCurrency(credit)} received beyond this bill is kept as shop credit for the next bill.`
+            : `${formatCurrency(-credit)} paid from the shop’s credit.`}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -206,6 +214,7 @@ export function Lines({ order }) {
               <tr key={item.id} className="border-b border-rule transition-colors hover:bg-surface-soft">
                 <td className="px-4 py-2.5">
                   <p className="text-ink">{itemName(item)}</p>
+                  {lineShortfall(item) ? <p className="text-xs text-amber-800">{lineShortfall(item)}</p> : null}
                 </td>
                 <td className="px-3 py-2.5 text-right tabular-nums">{lineQuantity(item)}</td>
                 <td className="px-3 py-2.5 text-right tabular-nums">{lineRate(item)}</td>

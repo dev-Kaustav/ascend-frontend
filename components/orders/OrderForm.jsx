@@ -32,6 +32,13 @@ const DEFAULT_WAREHOUSE_NAME = "city";
 const packSize = (sku) => (Number(sku?.units_per_pack) > 0 ? Number(sku.units_per_pack) : 1);
 const packLabel = (sku) => (packSize(sku) > 1 ? sku?.pack_type || "pack" : "pc");
 const listPriceOf = (sku) => Number(sku?.mrp ?? sku?.rate) || 0;
+// What the picker says about stock: whole packs left to promise, or out of stock. Unknown until
+// the count has loaded, so nothing is said rather than a wrong zero.
+const stockLabel = (pieces, sku) => {
+  if (pieces === undefined) return "";
+  const left = Math.floor(pieces / packSize(sku));
+  return left > 0 ? `${left} ${packLabel(sku)} left` : "Out of stock";
+};
 // The default selling price per piece: the catalogue amount, i.e. MRP less the SKU's discount.
 const defaultUnitPrice = (sku) => {
   const amount = Number(sku?.amount);
@@ -107,6 +114,14 @@ export default function OrderForm() {
   );
 
   const skuMap = useMemo(() => new Map(skus.map((sku) => [String(sku.id), sku])), [skus]);
+  // Available to promise for every product of the brand: stock less what pending orders ask for.
+  // Shown in the picker and under each line; it never blocks booking (acceptance supplies what is
+  // in stock then).
+  const brandSkuIds = useMemo(
+    () => skus.filter((sku) => !brandId || String(sku.brand_id) === brandId).map((sku) => String(sku.id)),
+    [skus, brandId]
+  );
+  const { available, refreshAvailability } = useStockAvailability(warehouseId, brandSkuIds);
   // The dropdown offers the brand's products not yet on the order, cheapest MRP first; added ones
   // are edited below.
   const productOptions = useMemo(
@@ -117,14 +132,17 @@ export default function OrderForm() {
         .map((sku) => ({
           value: String(sku.id),
           label: sku.name || sku.code || `SKU ${sku.id}`,
-          hint: `MRP ${formatRupee(listPriceOf(sku))} · ${formatRupee(defaultUnitPrice(sku) * packSize(sku))} / ${packLabel(sku)}`,
+          hint: [
+            `MRP ${formatRupee(listPriceOf(sku))}`,
+            `${formatRupee(defaultUnitPrice(sku) * packSize(sku))} / ${packLabel(sku)}`,
+            stockLabel(available[String(sku.id)], sku)
+          ].filter(Boolean).join(" · "),
           keywords: [sku.code]
         })),
-    [skus, brandId, lines]
+    [skus, brandId, lines, available]
   );
 
   const chosenIds = lineOrder;
-  const { available, refreshAvailability } = useStockAvailability(warehouseId, chosenIds);
 
   // Lines in the shape lib/orders.js prices: quantity, and discount per piece off the list price.
   const priced = useMemo(
@@ -329,6 +347,7 @@ export default function OrderForm() {
               const line = lines[id];
               const stock = available?.[id];
               const short = stock !== undefined && stock < quantity;
+              const canSupply = Math.floor((stock || 0) / size);
               const mrp = listPriceOf(sku);
               return (
                 <li key={id} className="space-y-2 py-3 first:pt-0 last:pb-0">
@@ -393,7 +412,11 @@ export default function OrderForm() {
                     )}
                     <p className="text-sm font-semibold tabular-nums text-slate-900">{formatRupee(unitPrice * quantity)}</p>
                   </div>
-                  {short ? <p className="text-xs text-amber-600">Only {stock} pcs in stock right now</p> : null}
+                  {short ? (
+                    <p className="text-xs text-amber-700">
+                      {canSupply ? `Only ${canSupply} ${unit} available.` : "Out of stock."} The rest won’t be supplied unless stock arrives first.
+                    </p>
+                  ) : null}
                 </li>
               );
             })}

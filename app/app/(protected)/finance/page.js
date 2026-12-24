@@ -9,6 +9,7 @@ import InvoicesPanel from "@/components/workspaces/InvoicesPanel";
 import CreditNotesPanel from "@/components/workspaces/CreditNotesPanel";
 import DailySalesPanel from "@/components/workspaces/DailySalesPanel";
 import CashCollectionPanel from "@/components/workspaces/CashCollectionPanel";
+import ShopCreditPanel from "@/components/workspaces/ShopCreditPanel";
 
 export default function FinanceWorkspacePage() {
   const [warehouseId, setWarehouseId] = useState(null);
@@ -37,6 +38,13 @@ export default function FinanceWorkspacePage() {
       // No credit note has ever been issued; kept reachable at ?tab=credit-notes (2026-11-17).
       hidden: true,
       render: () => <CreditNotesPanel warehouseId={warehouseId} />
+    },
+    {
+      key: "shop-credit",
+      label: "Shop credit",
+      description: "Cash shops paid beyond their bills, held for their next bill.",
+      roles: ["ADMIN", "ACCOUNTANT"],
+      render: () => <ShopCreditPanel />
     },
     {
       key: "collections",
