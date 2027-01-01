@@ -224,6 +224,26 @@ export default function OrderForm() {
     if (!isCredit && !Number.isFinite(collected)) return setError("Enter the amount collected as a number.");
 
     setSaving(true);
+    // Stock may have moved since the figures on screen loaded (another salesman booked, an order
+    // was accepted). Re-check first; a line that has newly gone short is shown and the booking
+    // waits for a second tap — by then the screen shows the fresh figures, so it goes through.
+    // Lines already shown short were booked knowingly. If the check fails, booking is not held up.
+    const fresh = await refreshAvailability();
+    const newlyShort = fresh
+      ? priced.filter(({ skuId, quantity }) => {
+          const before = available[skuId];
+          const now = fresh[skuId];
+          return now !== undefined && now < quantity && !(before !== undefined && before < quantity);
+        })
+      : [];
+    if (newlyShort.length) {
+      setSaving(false);
+      const changes = newlyShort.map(({ skuId, sku }) => {
+        const left = Math.floor(fresh[skuId] / packSize(sku));
+        return `${sku?.name}: ${left ? `only ${left} ${packLabel(sku)} now` : "now out of stock"}`;
+      });
+      return setError(`Stock changed while you were booking. ${changes.join("; ")}. Check the order, then tap Create order again.`);
+    }
     try {
       const response = await apiFetch(apiEndpoints.orders.create, {
         method: "POST",
@@ -360,6 +380,10 @@ export default function OrderForm() {
                         {size > 1 && mrp ? " · " : null}
                         {mrp ? `MRP ${formatRupee(mrp * size)} / ${unit}` : null}
                       </p>
+                      {/* Enough stock: say how much. Short: the warning under the line says it. */}
+                      {stock !== undefined && !short ? (
+                        <p className="text-xs tabular-nums text-emerald-700">{canSupply} {unit} available</p>
+                      ) : null}
                     </div>
                     {/* − count + with the unit beside the count, so it reads "2 ladi", not 2 pieces.
                         − on the last ladi removes the product. */}
